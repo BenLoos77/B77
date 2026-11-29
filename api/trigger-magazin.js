@@ -7,7 +7,7 @@
 // Benötigte Vercel-Environment-Variablen:
 //   GH_DISPATCH_TOKEN  – GitHub-Token (Fine-grained PAT) mit Actions:
 //                        Read and write auf dem Repo sales-intelligence
-//   CRON_SECRET        – (optional, empfohlen) schützt den Endpoint;
+//   CRON_SECRET        – (Pflicht) schützt den Endpoint, ohne Secret antwortet er mit 401;
 //                        Vercel sendet ihn beim Cron automatisch als
 //                        "Authorization: Bearer <CRON_SECRET>"
 
@@ -17,7 +17,7 @@ const WORKFLOW = "daily-article.yml";
 
 module.exports = async function handler(req, res) {
   const secret = process.env.CRON_SECRET;
-  if (secret && req.headers.authorization !== `Bearer ${secret}`) {
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
     return res.status(401).json({ ok: false, error: "unauthorized" });
   }
 
