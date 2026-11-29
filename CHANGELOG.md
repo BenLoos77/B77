@@ -1,5 +1,13 @@
 # Changelog B_77 Website
 
+## 2026-11-29 · Release: Trailer, CSP und lokale Schriften wieder live
+
+- Der Trailer „Ärmel hoch“ liegt wieder unter /trailer, die Sprecherspur als eine Datei.
+- Die Content-Security-Policy (Stufe 1) ist wieder im Header. Die Mahlo-Seiten laden keine Google-Schriften mehr.
+- CHANGELOG, ANLEITUNG, tools/ und .github/ werden nicht mehr ausgeliefert.
+- Der Magazin-Cron (/api/trigger-magazin) nimmt nur noch Aufrufe mit CRON_SECRET an.
+- Produktion kommt jetzt aus relaunch-2026, zusammengeführt mit monolith.
+
 ## 2026-11-25 · Startseite: Standpunkt-Satz als B_77-Aussage
 
 Der Satz „Aktiver Vertrieb ist der Motor Ihres Unternehmens.“ steht wieder auf der Startseite, jetzt als Aussage von B_77 ohne Name und Foto. Die Überschrift heißt „Unser Standpunkt“.
