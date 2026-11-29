@@ -41,6 +41,41 @@ Der Abschnitt „Standpunkt“ mit Foto, Name und Zitat ist von der Startseite e
 
 - Neue Seite /mahlo/salesengine: self-contained Präsentation der Sales/Marketing Engine für Mahlo (Quelle `~/Projects/mahlo/marketing-engine/`), durch das Critic-Gate geführt.
 - Liegt in der passwortgeschützten Mahlo-Mappe (middleware.js), `noindex`, keine externen Ressourcen, keine Datenübertragung.
+## 2026-11-16 · Trailer: Fassung mit Pausen, 30,5 s
+
+Vor jedem der fünf Übergänge steht 0,5 s mehr Pause. Die Sprecherspur liegt als eine Datei vor, Untertitel und Bild folgen ihr. Das Siegel blendet sauber aus, die Endkarte lässt Impressum und Bedienung sichtbar. Flugzeug und Roboterarm sind neu generiert, ohne Schrift und mit normalem Leitwerk.
+
+## 2026-11-16 · Trailer: Satz in Szene 4 neu formuliert
+
+Szene 4 sagt jetzt „Wir haben lange von diesem Erbe profitieren können.“ Die Zeile ist neu eingesungen. Quelle, Lesefassung und Trailer sind angeglichen.
+
+## 2026-11-15 · Sicherheit: Content-Security-Policy, Google Fonts entfernt, Trailer-Quelle im Repo
+
+Alle Seiten bekommen eine Content-Security-Policy (Stufe 1), die fremde Skripte, Verbindungen und Einbettungen sperrt. Die Mahlo-Seiten laden Schriften lokal statt von Google. Die Quelle des Trailers liegt in `trailer-quelle/` und wird nicht ausgeliefert.
+
+## 2026-11-15 · Trailer: KI-Hinweis, neue Zeile 2, nur der Film
+
+Der Trailer zeigt den Hinweis „KI-generierte Bilder und Stimme“ dezent oben links und in der Endkarte. Zeile 2 spricht „Weltmarktführer“, mit neuer Tonaufnahme. Die Lesefassung mit internen Notizen entfällt auf der Live-Seite.
+
+## 2026-11-15 · Trailer: sichtbarer Ton-Hinweis
+
+Blockiert der Browser den Ton ohne vorherigen Klick, zeigt der Trailer oben einen pulsierenden Hinweis „Ton an: einmal tippen“. Ein Tipp irgendwo schaltet den Sprecher sofort mit der aktuellen Zeile ein und blendet den Hinweis aus. Erlaubt der Browser Ton, erscheint kein Hinweis.
+
+## 2026-11-15 · Trailer startet immer sofort
+
+Kein Abspiel-Knopf mehr: Der Trailer startet immer von selbst. Blockiert der Browser Ton ohne Klick, läuft der Film trotzdem, und der Sprecher setzt beim ersten Klick, Tippen oder Tastendruck mit der aktuellen Zeile ein.
+
+## 2026-11-15 · Trailer: Ton standardmäßig an
+
+Der Sprecherton im Trailer ist jetzt von Anfang an eingeschaltet und lässt sich über den Schalter oben rechts ausschalten. Erlaubt der Browser keinen Ton ohne Klick (Safari, iPhone), startet der Film nicht stumm, sondern zeigt „Film mit Ton abspielen ▶“ und läuft nach dem Klick mit Ton.
+
+## 2026-11-15 · Trailer „Ärmel hoch“ unter /trailer
+
+Das Manifest-Intro als eigenständige Seite b77.de/trailer: sechs Bildszenen,
+optional mit Sprecherton (standardmäßig aus), Endkarte mit Logo und Claim.
+
+- Neuer Ordner `trailer/` mit nur den benötigten Dateien (6 Bilder, Logo, 6 lokale Schriften, 6 Tonspuren), keine externen Einbindungen, nicht in der sitemap.
+- Endkarte mobil korrigiert: Logo steht mittig über dem Claim. Kopfleiste mit Link zur Startseite und zum Impressum.
 
 ## 2026-11-15 · SEO Phase 4, Welle 1: Ratgeber-Hub und 5 Fachartikel
 
