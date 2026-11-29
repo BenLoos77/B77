@@ -13,3 +13,9 @@ assets/design-studio-77/
 
 # Quelle des Trailers, wird per build-trailer.py nach trailer/ gebaut. Nicht ausliefern.
 trailer-quelle/
+
+# Interne Dokumente, Werkzeuge und Workflows: liegen im Repo, gehören nicht auf b77.de
+CHANGELOG.md
+ANLEITUNG.md
+tools/
+.github/
