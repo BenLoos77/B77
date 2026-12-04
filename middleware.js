@@ -124,7 +124,59 @@ function antwortSeite(inhalt, status = 401) {
   });
 }
 
-export default async function middleware(anfrage) {
+
+// ------------------------------------------------------------------
+// Aufruf-Meldung: Bei jedem Öffnen der unten genannten Seiten geht eine
+// kurze Mail an Ben (Brevo, EU). Gemeldet werden nur Seite, Zeit, grobe
+// Geräteart und Land, keine IP und kein Name. Ohne BREVO_API_KEY wird der
+// Aufruf nur ins Vercel-Log geschrieben.
+// ENV: BREVO_API_KEY (Pflicht für Mail), MELDUNG_AN (Vorgabe ben@b77.de),
+//      MELDUNG_VON (Vorgabe ben@b77.de, Absender muss in Brevo verifiziert sein)
+// ------------------------------------------------------------------
+const MELDEN = {
+  '/mahlo/absatz-2027': 'Mahlo · Absatz 2027 (Taskforce Absatz)'
+};
+
+function istSeitenaufruf(anfrage) {
+  if (anfrage.method !== 'GET') return false;
+  const zweck = (anfrage.headers.get('sec-purpose') || anfrage.headers.get('purpose') || '').toLowerCase();
+  if (zweck.includes('prefetch')) return false;
+  const ziel = anfrage.headers.get('sec-fetch-dest');
+  if (ziel) return ziel === 'document';
+  return (anfrage.headers.get('accept') || '').includes('text/html');
+}
+
+async function aufrufMelden(anfrage, seite) {
+  const zeit = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' });
+  const ua = anfrage.headers.get('user-agent') || '';
+  const geraet = /Mobi|iPhone|Android/i.test(ua) ? 'Mobil' : (/iPad|Tablet/i.test(ua) ? 'Tablet' : 'Computer');
+  const land = anfrage.headers.get('x-vercel-ip-country') || 'unbekannt';
+  console.log(JSON.stringify({ ereignis: 'mappe-aufruf', seite, zeit, geraet, land }));
+  const schluessel = process.env.BREVO_API_KEY;
+  if (!schluessel) return;
+  const an = process.env.MELDUNG_AN || 'ben@b77.de';
+  const von = process.env.MELDUNG_VON || 'ben@b77.de';
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px">
+    <p style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#77736B;margin:0 0 10px">Mappe geöffnet</p>
+    <p style="font-size:20px;font-weight:700;color:#1C1A17;margin:0 0 14px">${seite}</p>
+    <p style="font-size:15px;color:#423E38;margin:0">${zeit} · ${geraet} · Land ${land}</p>
+    <p style="font-size:13px;color:#77736B;margin:14px 0 0">https://b77.de/mahlo/absatz-2027</p></div>`;
+  try {
+    await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': schluessel, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({
+        sender: { name: 'B_77 Mappe', email: von },
+        to: [{ email: an }],
+        subject: `Geöffnet: ${seite} (${zeit})`,
+        htmlContent: html
+      }),
+      signal: AbortSignal.timeout(5000)
+    });
+  } catch (e) { console.log(JSON.stringify({ ereignis: 'mappe-aufruf-fehler', seite })); }
+}
+
+export default async function middleware(anfrage, kontext) {
   const url = new URL(anfrage.url);
   const mappe = mappeAusWeg(url.pathname);
   const eintrag = MAPPEN[mappe];
@@ -137,6 +189,14 @@ export default async function middleware(anfrage) {
   if (!offen) {
     const fehler = url.searchParams.has('fehler') ? 'Das Passwort stimmt nicht.' : '';
     return antwortSeite(seite({ ...eintrag, mappe, fehler }));
+  }
+
+  // Aufruf melden (nur freigegebene Seitenaufrufe, keine Dateien, kein Prefetch)
+  const weg = url.pathname.replace(/\.html$/, '').replace(/\/$/, '');
+  if (MELDEN[weg] && istSeitenaufruf(anfrage)) {
+    const meldung = aufrufMelden(anfrage, MELDEN[weg]);
+    if (kontext && typeof kontext.waitUntil === 'function') kontext.waitUntil(meldung);
+    else await meldung;
   }
 
   // Freigegeben: nichts zurückgeben, dann liefert Vercel die Datei aus.

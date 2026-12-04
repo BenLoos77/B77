@@ -1,5 +1,11 @@
 # Changelog B_77 Website
 
+## 2026-12-04 · Mahlo-Mappe: Absatz 2027 und Aufruf-Meldung
+
+- Neue Seite /mahlo/absatz-2027 („Absatz 2027 · Wichtig ist vieles. Dringend ist der Absatz.“, Taskforce Absatz), hinter dem Passwort der Mappe.
+- Neue breite Kachel 03 auf /mahlo und Menüpunkt 3.
+- Middleware meldet jeden Seitenaufruf von /mahlo/absatz-2027 per Mail an Ben (Brevo, EU). Gemeldet werden Seite, Zeit, grobe Geräteart und Land, keine IP. Ohne BREVO_API_KEY nur Eintrag im Vercel-Log.
+
 ## 2026-11-29 · Release: Trailer, CSP und lokale Schriften wieder live
 
 - Der Trailer „Ärmel hoch“ liegt wieder unter /trailer, die Sprecherspur als eine Datei.
