@@ -150,7 +150,7 @@ async function aufrufMelden(anfrage, seite) {
   const zeit = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' });
   const ua = anfrage.headers.get('user-agent') || '';
   const geraet = /Mobi|iPhone|Android/i.test(ua) ? 'Mobil' : (/iPad|Tablet/i.test(ua) ? 'Tablet' : 'Computer');
-  const land = anfrage.headers.get('x-vercel-ip-country') || 'unbekannt';
+  const land = (anfrage.headers.get('x-vercel-ip-country') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2) || 'unbekannt';
   console.log(JSON.stringify({ ereignis: 'mappe-aufruf', seite, zeit, geraet, land }));
   const schluessel = process.env.BREVO_API_KEY;
   if (!schluessel) return;
