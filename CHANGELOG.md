@@ -1,5 +1,11 @@
 # Changelog B_77 Website
 
+## 2026-12-04 · Aufrufe statt Mail
+
+- Die Mail-Meldung über Brevo ist entfernt.
+- Jeder Aufruf von /mahlo/absatz-2027 wird als kleine Datei im privaten Vercel-Blob-Speicher „b77-mappe-aufrufe“ (Frankfurt) abgelegt: Zeit, Geräteart, Land, keine IP.
+- Neue interne Seite /intern/aufrufe (eigenes Passwort, Mappe „intern“) listet die Aufrufe mit Summen und Tagesübersicht.
+
 ## 2026-12-04 · Mahlo-Mappe: Absatz 2027 und Aufruf-Meldung
 
 - Neue Seite /mahlo/absatz-2027 („Absatz 2027 · Wichtig ist vieles. Dringend ist der Absatz.“, Taskforce Absatz), hinter dem Passwort der Mappe.

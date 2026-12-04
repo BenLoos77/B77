@@ -19,13 +19,18 @@
 // mit den Menschen, die die Unterlagen sehen sollen.
 // ------------------------------------------------------------------
 
-export const config = { matcher: ['/kunden/:pfad*', '/mahlo', '/mahlo/:pfad*'] };
+export const config = { matcher: ['/kunden/:pfad*', '/mahlo', '/mahlo/:pfad*', '/intern', '/intern/:pfad*'] };
 
 const MAPPEN = {
   zimmermann: {
     basis: '/kunden/zimmermann',
     titel: 'sales engine · Zimmermann Rhönradmischer',
     hinweis: 'Präsentation für Zimmermann Rhönradbau. Das Passwort haben Sie von B_77 erhalten.'
+  },
+  intern: {
+    basis: '/intern/aufrufe',
+    titel: 'B_77 intern · Aufrufe',
+    hinweis: 'Nur für B_77.'
   },
   mahlo: {
     basis: '/mahlo',
@@ -126,15 +131,14 @@ function antwortSeite(inhalt, status = 401) {
 
 
 // ------------------------------------------------------------------
-// Aufruf-Meldung: Bei jedem Öffnen der unten genannten Seiten geht eine
-// kurze Mail an Ben (Brevo, EU). Gemeldet werden nur Seite, Zeit, grobe
-// Geräteart und Land, keine IP und kein Name. Ohne BREVO_API_KEY wird der
-// Aufruf nur ins Vercel-Log geschrieben.
-// ENV: BREVO_API_KEY (Pflicht für Mail), MELDUNG_AN (Vorgabe ben@b77.de),
-//      MELDUNG_VON (Vorgabe ben@b77.de, Absender muss in Brevo verifiziert sein)
+// Aufruf-Protokoll: Jedes Öffnen der unten genannten Seiten wird als kleine
+// Datei im privaten Vercel-Blob-Speicher (Frankfurt) abgelegt. Der Dateiname
+// trägt alles: Seite, Zeit, grobe Geräteart, Land. Keine IP, kein Name.
+// Anzeige unter /intern/aufrufe (api/aufrufe.js), eigenes Passwort.
+// ENV: BLOB_READ_WRITE_TOKEN (vom verbundenen Blob-Speicher gesetzt)
 // ------------------------------------------------------------------
 const MELDEN = {
-  '/mahlo/absatz-2027': 'Mahlo · Absatz 2027 (Taskforce Absatz)'
+  '/mahlo/absatz-2027': 'absatz-2027'
 };
 
 function istSeitenaufruf(anfrage) {
@@ -147,34 +151,29 @@ function istSeitenaufruf(anfrage) {
 }
 
 async function aufrufMelden(anfrage, seite) {
-  const zeit = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' });
   const ua = anfrage.headers.get('user-agent') || '';
-  const geraet = /Mobi|iPhone|Android/i.test(ua) ? 'Mobil' : (/iPad|Tablet/i.test(ua) ? 'Tablet' : 'Computer');
-  const land = (anfrage.headers.get('x-vercel-ip-country') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2) || 'unbekannt';
-  console.log(JSON.stringify({ ereignis: 'mappe-aufruf', seite, zeit, geraet, land }));
-  const schluessel = process.env.BREVO_API_KEY;
-  if (!schluessel) return;
-  const an = process.env.MELDUNG_AN || 'ben@b77.de';
-  const von = process.env.MELDUNG_VON || 'ben@b77.de';
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px">
-    <p style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#77736B;margin:0 0 10px">Mappe geöffnet</p>
-    <p style="font-size:20px;font-weight:700;color:#1C1A17;margin:0 0 14px">${seite}</p>
-    <p style="font-size:15px;color:#423E38;margin:0">${zeit} · ${geraet} · Land ${land}</p>
-    <p style="font-size:13px;color:#77736B;margin:14px 0 0">https://b77.de/mahlo/absatz-2027</p></div>`;
+  const geraet = /iPad|Tablet/i.test(ua) ? 'tablet' : (/Mobi|iPhone|Android/i.test(ua) ? 'mobil' : 'computer');
+  const land = (anfrage.headers.get('x-vercel-ip-country') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2) || 'XX';
+  const zeit = new Date().toISOString().replace(/[:.]/g, '-');
+  const pfad = `aufrufe/${seite}/${zeit}_${geraet}_${land}.txt`;
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token) { console.log(JSON.stringify({ ereignis: 'mappe-aufruf', pfad, gespeichert: false })); return; }
   try {
-    const antwort = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: { 'api-key': schluessel, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({
-        sender: { name: 'B_77 Mappe', email: von },
-        to: [{ email: an }],
-        subject: `Geöffnet: ${seite} (${zeit})`,
-        htmlContent: html
-      }),
+    const antwort = await fetch('https://vercel.com/api/blob/?' + new URLSearchParams({ pathname: pfad }), {
+      method: 'PUT',
+      headers: {
+        authorization: `Bearer ${token}`,
+        'x-api-version': '13',
+        'x-vercel-blob-store-id': token.split('_')[3] || '',
+        'x-vercel-blob-access': 'private',
+        'x-add-random-suffix': '1',
+        'x-content-type': 'text/plain'
+      },
+      body: '1',
       signal: AbortSignal.timeout(5000)
     });
-    console.log(JSON.stringify({ ereignis: antwort.ok ? 'mappe-aufruf-mail-ok' : 'mappe-aufruf-mail-fehler', status: antwort.status }));
-  } catch (e) { console.log(JSON.stringify({ ereignis: 'mappe-aufruf-fehler', seite })); }
+    console.log(JSON.stringify({ ereignis: 'mappe-aufruf', pfad, status: antwort.status }));
+  } catch (e) { console.log(JSON.stringify({ ereignis: 'mappe-aufruf-fehler', pfad })); }
 }
 
 export default async function middleware(anfrage, kontext) {

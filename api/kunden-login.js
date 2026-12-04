@@ -19,6 +19,10 @@ const MAPPEN = {
     hash: "41f6c97a1a2699f503ac594a29329259bd6bfda89025c43b5b70296127478978",
     basis: "/kunden/zimmermann"
   },
+  intern: {
+    hash: "f260945a0cc96a089ef380061ba8c50460a1902ac5e04786f55c66e0388fbb52",
+    basis: "/intern/aufrufe"
+  },
   mahlo: {
     hash: "6896eae98d61dd3653bbcdcea43aa6c7880a2f848de66a76813b414557f6257b",
     basis: "/mahlo"
