@@ -25,6 +25,8 @@ const MAPPEN = {
   },
   mahlo: {
     hash: "6896eae98d61dd3653bbcdcea43aa6c7880a2f848de66a76813b414557f6257b",
+    // Zweites Passwort nur für Ben (04.12.2026); das Passwort von Mahlo bleibt gültig.
+    weitere: ["894a60954ae83897f742eccda64af0e867e2a6522a234f5b4d4f7f37cf04d87b"],
     basis: "/mahlo"
   }
 };
@@ -54,7 +56,9 @@ module.exports = async function handler(req, res) {
   if (!eintrag) return res.status(404).send("Nicht gefunden.");
 
   const soll = process.env[`KUNDEN_PW_${mappe.toUpperCase()}`];
-  const richtig = soll ? gleich(eingabe, soll) : gleich(sha256(eingabe), eintrag.hash);
+  const hashWert = sha256(eingabe);
+  const richtig = (soll ? gleich(eingabe, soll) : gleich(hashWert, eintrag.hash))
+    || (eintrag.weitere || []).some((h) => gleich(hashWert, h));
   if (!richtig) {
     res.setHeader("cache-control", "no-store");
     return res.redirect(303, `${eintrag.basis}?fehler=1`);
