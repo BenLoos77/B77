@@ -162,7 +162,7 @@ async function aufrufMelden(anfrage, seite) {
     <p style="font-size:15px;color:#423E38;margin:0">${zeit} · ${geraet} · Land ${land}</p>
     <p style="font-size:13px;color:#77736B;margin:14px 0 0">https://b77.de/mahlo/absatz-2027</p></div>`;
   try {
-    await fetch('https://api.brevo.com/v3/smtp/email', {
+    const antwort = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: { 'api-key': schluessel, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({
@@ -173,6 +173,7 @@ async function aufrufMelden(anfrage, seite) {
       }),
       signal: AbortSignal.timeout(5000)
     });
+    console.log(JSON.stringify({ ereignis: antwort.ok ? 'mappe-aufruf-mail-ok' : 'mappe-aufruf-mail-fehler', status: antwort.status }));
   } catch (e) { console.log(JSON.stringify({ ereignis: 'mappe-aufruf-fehler', seite })); }
 }
 
